@@ -5,7 +5,11 @@ public class Main {
 		GameController gameController = new GameController(jogo);
 		
 		Window window = new Window("Battleship game");
-		
+		System.out.println(jogo);
+		jogo.manualPlayAt(0,0);
+		jogo.manualPlayAt(9,0);
+		jogo.manualPlayAt(0,0);
+		jogo.manualPlayAt(10,-1);
 		IO.println("\nCommands: (A1-J10, random, new, save, load, exit): \n");
 		
 		String command;
