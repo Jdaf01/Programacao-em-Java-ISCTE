@@ -72,45 +72,84 @@ public class Game implements GameRM<Game> {
 
 	public void manualPlayAt(int linha, int coluna) {
 
-		if(linha> opponentMatrix.length || coluna > opponentMatrix.length|| linha< 0 || coluna< 0) {
+		if(linha>= opponentMatrix.length || coluna >= opponentMatrix.length|| linha< 0 || coluna< 0) {
 			System.out.println("ERRO, COORDENADAS INVÁLIDAS!!");
 			return;
 		}
 		char verificador = opponentMatrix[linha][coluna];
 
-
 		if (verificador == ' ') {
 			opponentMatrix[linha][coluna] = '•';
 			System.out.println("Acertou na Água");
-
 		}
 		else if(verificador >= '1' && verificador <= '5'){
 			opponentMatrix[linha][coluna] = 'X';
 			System.out.println("Acertou em Algum BARCO do tipo : "+ nomenavio(verificador));
 		}else{
-			System.out.println("Já foi usado!");
+			System.out.println("Já foi usado, tente  novamente!!");
+			return;
 		}
-
+		vezdocomputador();
 	}
 
+
+		private  void vezdocomputador(){
+
+			int linha;
+			int coluna;
+			do{
+				 linha= ((int)( Math.random()*  10));
+				 coluna = ((int)( Math.random()*  10));
+			}while (playerMatrix[linha][coluna]=='X'|| playerMatrix[linha][coluna]=='•');
+			char verificador2= playerMatrix[linha][coluna];
+			if (verificador2 == ' '){
+				playerMatrix[linha][coluna] = '•';
+				System.out.println("Computador:Acertou na Água");
+			}
+			else if(verificador2 >= '1' && verificador2 <= '5'){
+				playerMatrix[linha][coluna] = 'X';
+				System.out.println("Computador: Acertou em Algum BARCO do tipo : "+ nomenavio(verificador2));
+			}
+	}
 	public void randomPlay() {
-		// TODO Por implementar
+
+		int linha;
+		int coluna;
+		do{
+			linha= ((int) (Math.random()* 10));
+			coluna= ((int) (Math.random()* 10));
+
+		}while(opponentMatrix[linha][coluna]== 'X'|| opponentMatrix[linha][coluna]== '•');
+
+		manualPlayAt(linha,coluna);
 	}
 
 
 	public boolean isOver() {
-		// TODO Por implementar
+		return (playerWon()||opponentWon());
+
+	}
+
+	private static boolean aindaexistenavio( char[][] jogo){
+		for(int i=0; i< jogo.length; i++){
+			for(int j=0; j< jogo[i].length; j++){
+				if(jogo[i][j]=='1'||jogo[i][j]=='2'||jogo[i][j]=='3'||jogo[i][j]=='4'||jogo[i][j]=='5' ){
+					return true;
+				}
+			}
+		}
+
 		return false;
 	}
 
 	public boolean playerWon() {
-		// TODO Por implementar
-		return false;
+
+		return !aindaexistenavio(opponentMatrix);
 	}
 
 	public boolean opponentWon() {
-		// TODO Por implementar
-		return false;
+
+		return !aindaexistenavio(playerMatrix);
 	}
 
 	public void loadFrom(String filename) {
