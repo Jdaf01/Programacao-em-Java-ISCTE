@@ -165,6 +165,13 @@ public class Game implements GameRM<Game> {
 		return null;
 	}
 
+	private static
+private  static boolean Aindadentroodtabuleiro(int linha, int coluna, char[][] tab){
+	if(linha>= tab.length || coluna >= tab[0].length|| linha< 0 || coluna< 0) {
+		return false;
+	}
+	return true;
+}
 		private static String nomenavio (char c){
 			String c1= "";
 			if (c== '1'){
