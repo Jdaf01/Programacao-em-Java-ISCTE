@@ -1,3 +1,8 @@
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.PrintWriter;
+import java.util.Scanner;
+
 public class Game implements GameRM<Game> {
 
 	public final static char WATER_CHAR = ' ';
@@ -30,7 +35,6 @@ public class Game implements GameRM<Game> {
 		char[][] matrixcop = new char[matrixacopiar.length][matrixacopiar[0].length];
 		for(int i=0; i< matrixacopiar.length; i++){
 			for(int j=0; j< matrixacopiar[i].length; j++){
-
 				matrixcop[i][j]= matrixacopiar[i][j];
 			}
 		}
@@ -40,12 +44,12 @@ public class Game implements GameRM<Game> {
 
 	public String toString() {
 
-		return "O Jogador  \n" + Copydotabuleiro(playerMatrix)+  "\n O oponente\n "+ Copydotabuleiro(opponentMatrix);
+		return "O Jogador  \n" + printDoTabuleiro(playerMatrix)+  "\n O oponente\n "+ printDoTabuleiro(opponentMatrix);
 
 
 	}
 
-	private static String Copydotabuleiro(char[][] valor){
+	private static String printDoTabuleiro(char[][] valor){
 		String tab = " ";
 		tab+= "  ";
 		for(int i =0; i< valor.length; i++){
@@ -61,19 +65,17 @@ public class Game implements GameRM<Game> {
 			for (int j=0; j< valor[i].length; j++){
 				tab+=  valor[i][j] + "|";
 			}
-			if(i!=9){
+			if(i!= (valor.length-1) ){
 				tab += "\n";
 			}
-
 		}
 		return tab;
-
 	}
 
 	public void manualPlayAt(int linha, int coluna) {
 
 		if(linha>= opponentMatrix.length || coluna >= opponentMatrix.length|| linha< 0 || coluna< 0) {
-			System.out.println("ERRO, COORDENADAS INVÁLIDAS!!");
+			System.out.println("Invalid command or coordinate...");
 			return;
 		}
 		char verificador = opponentMatrix[linha][coluna];
@@ -84,20 +86,20 @@ public class Game implements GameRM<Game> {
 		}
 		else if(verificador >= '1' && verificador <= '5'){
 			opponentMatrix[linha][coluna] = 'X';
-			System.out.println("Acertou em Algum BARCO do tipo : "+ nomenavio(verificador));
+			System.out.println("Acertou em Algum BARCO do tipo : "+ nomeNavio(verificador));
 		}else{
 			System.out.println("Já foi usado, tente  novamente!!");
 			return;
 		}
-		vezdocomputador();
+		vezdoComputador();
 	}
-		private  void vezdocomputador(){
+		private  void vezdoComputador(){
 
 			int linha;
 			int coluna;
 			do{
-				 linha= ((int)( Math.random()*  10));
-				 coluna = ((int)( Math.random()*  10));
+				 linha= ((int)( Math.random()* playerMatrix.length));
+				 coluna = ((int)( Math.random()*  playerMatrix[0].length));
 			}while (playerMatrix[linha][coluna]=='X'|| playerMatrix[linha][coluna]=='•');
 			char verificador2= playerMatrix[linha][coluna];
 			if (verificador2 == ' '){
@@ -106,7 +108,7 @@ public class Game implements GameRM<Game> {
 			}
 			else if(verificador2 >= '1' && verificador2 <= '5'){
 				playerMatrix[linha][coluna] = 'X';
-				System.out.println("Computador: Acertou em Algum BARCO do tipo : "+ nomenavio(verificador2));
+				System.out.println("Computador: Acertou em Algum BARCO do tipo : "+ nomeNavio(verificador2));
 			}
 	}
 	public void randomPlay() {
@@ -114,8 +116,8 @@ public class Game implements GameRM<Game> {
 		int linha;
 		int coluna;
 		do{
-			linha= ((int) (Math.random()* 10));
-			coluna= ((int) (Math.random()* 10));
+			linha= ((int) (Math.random()* opponentMatrix.length));
+			coluna= ((int) (Math.random()* opponentMatrix[0].length));
 
 		}while(opponentMatrix[linha][coluna]== 'X'|| opponentMatrix[linha][coluna]== '•');
 
@@ -128,7 +130,7 @@ public class Game implements GameRM<Game> {
 
 	}
 
-	private static boolean aindaexistenavio( char[][] jogo){
+	private static boolean aindaExistenavio( char[][] jogo){
 		for(int i=0; i< jogo.length; i++){
 			for(int j=0; j< jogo[i].length; j++){
 				if(jogo[i][j]=='1'||jogo[i][j]=='2'||jogo[i][j]=='3'||jogo[i][j]=='4'||jogo[i][j]=='5' ){
@@ -142,58 +144,117 @@ public class Game implements GameRM<Game> {
 
 	public boolean playerWon() {
 
-		return !aindaexistenavio(opponentMatrix);
+		return !aindaExistenavio(opponentMatrix);
 	}
 
 	public boolean opponentWon() {
 
-		return !aindaexistenavio(playerMatrix);
+		return !aindaExistenavio(playerMatrix);
 	}
 
 	public void loadFrom(String filename) {
-		// TODO Por implementar
+		if(filename==null || filename.isEmpty()){
+			filename= "lastGame.txt";
+
+		}
+		try(Scanner scan = new Scanner(new File(filename))){
+
+			for(int i= 0; i< playerMatrix.length; i++){
+				String linha= scan.nextLine();
+				for(int j=0; j< playerMatrix[0].length; j++){
+					if(j< linha.length()){
+						playerMatrix[i][j]= linha.charAt(j);
+					}else{
+						playerMatrix[i][j]= WATER_CHAR;
+					}
+
+				}
+			}
+
+			for(int i= 0; i< opponentMatrix.length; i++){
+				String linha= scan.nextLine();
+				for(int j=0; j< opponentMatrix[0].length; j++){
+					if(j< linha.length()){
+						opponentMatrix[i][j]= linha.charAt(j);
+					}else{
+						opponentMatrix[i][j]= WATER_CHAR;
+					}
+
+				}
+			}
+		}catch (FileNotFoundException e){
+			System.out.println("Erro a carregar ficheiro: "+ e.getMessage());
+
+		}
+	}
+	public Game(String file){
+		playerMatrix= new char[10][10];
+		opponentMatrix= new char[10][10];
+		loadFrom(file);
 	}
 
 	public void save(String filename) {
-		// TODO Por implementar
+
+		if(filename== null || filename.isEmpty()){
+			filename= "lastGame.txt";
+		}
+
+		try(PrintWriter escreverfile= new PrintWriter (new File(filename))){
+
+			for(int i=0; i< playerMatrix.length; i++){
+				for(int j=0; j< playerMatrix[0].length; j++){
+					escreverfile.print(playerMatrix[i][j]);
+				}
+				escreverfile.print("\n");
+			}
+			for(int i=0; i< opponentMatrix.length; i++){
+				for(int j=0; j< opponentMatrix[0].length; j++){
+					escreverfile.print(opponentMatrix[i][j]);
+				}
+				escreverfile.print("\n");
+			}
+		}catch (FileNotFoundException e) {
+			System.out.println( "Erro em guardar ficheiro:"+ e.getMessage());
+        }
+
 	}
 
 	public Game createNewGame() {
-		char[][] playermatrix01= tabuleirovazio();
-		colocartodososnavios(playermatrix01);
+		char[][] playermatrix01= tabuleiroVazio();
+		colocarTodososnavios(playermatrix01);
 
-		char[][] opponentmatrix01= tabuleirovazio();
-		colocartodososnavios(opponentmatrix01);
+		char[][] opponentmatrix01= tabuleiroVazio();
+		colocarTodososnavios(opponentmatrix01);
 		return new Game(playermatrix01,opponentmatrix01);
 	}
-	public void novojogo(){
+	public void novoJogo(){
 		Game m= createNewGame();
 		playerMatrix= m.getPlayerMatrix();
 		opponentMatrix= m.getOpponentMatrix();
 	}
 
 
-	private  static boolean Aindadentroodtabuleiro(int linha, int coluna, char[][] tab){
+	private  static boolean aindadentroDotabuleiro(int linha, int coluna, char[][] tab){
 	if(linha>= tab.length || coluna >= tab[0].length|| linha< 0 || coluna< 0){
 		return false;
 	}
 	return true;
 }
-	private static boolean area_livre(char[][] matrix, int linha, int coluna){
+	private static boolean areaLivre(char[][] matrix, int linha, int coluna){
 
 
 		for(int i=-1; i<=1; i++){
 			for(int j=-1; j<= 1; j++){
 					 int li= linha+i;
 					 int col= coluna+j;
-					 if (Aindadentroodtabuleiro(li,col,matrix) && matrix[li][col]!= Game.WATER_CHAR){
+					 if (aindadentroDotabuleiro(li,col,matrix) && matrix[li][col]!= WATER_CHAR){
 						 return false;
 					 }
 			}
 		}
 		return true;
 	}
-	private static boolean podecaberonavio(char[][] matrix, int linha, int coluna, int tamanho, boolean horizontal){
+	private static boolean podeCaberonavio(char[][] matrix, int linha, int coluna, int tamanho, boolean horizontal){
 		for(int k=0; k< tamanho; k++){
 			int li;
 			int col;
@@ -204,14 +265,14 @@ public class Game implements GameRM<Game> {
 				li= linha+k;
 				col= coluna;
 			}
-			if(!Aindadentroodtabuleiro(li,col,matrix) || !area_livre(matrix,li,col)){
+			if(!aindadentroDotabuleiro(li,col,matrix) || !areaLivre(matrix,li,col)){
 				return false;
 			}
 
 		}
 		return true;
 	}
-	private static void colocaronavio(char[][] matrix, int linha, int coluna, int tamanho, boolean horizontal, char simbolo){
+	private static void colocarNavio(char[][] matrix, int linha, int coluna, int tamanho, boolean horizontal, char simbolo){
 		for(int k=0; k< tamanho; k++) {
 			int li;
 			int col;
@@ -226,24 +287,24 @@ public class Game implements GameRM<Game> {
 		}
 
 	}
-	private static void colocarnavioaleatoriamente(char [][] matirx, int tamanho, char simbolo){
+	private static void colocarnavioAleatoriamente(char [][] matirx, int tamanho, char simbolo){
 		int linha;
 		int coluna;
 		boolean horizontal;
-
 		do{
 			linha = (int)(Math.random()* matirx.length);
 			coluna= (int)(Math.random()*matirx[0].length);
 			horizontal= (Math.random()< 0.5);
-		}while(!podecaberonavio(matirx,linha,coluna,tamanho,horizontal));
-		colocaronavio(matirx,linha,coluna,tamanho,horizontal, simbolo);
-
+		}while(!podeCaberonavio(matirx,linha,coluna,tamanho,horizontal));
+		colocarNavio(matirx,linha,coluna,tamanho,horizontal, simbolo);
 	}
-	private static void colocarportaaviões(char [][] matrix){
+
+	private static void colocarPortaavioes(char [][] matrix){
 		int linha, coluna;
 		int  linhaBraco=0;
 		int colunabraco=0;
-		boolean barradeitada, ladopositivo;
+		boolean barradeitada;
+		 boolean ladopositivo;
 		do{
 				 linha= (int)(Math.random() * matrix.length );
 				 coluna= (int)(Math.random()* matrix[0].length);
@@ -257,6 +318,7 @@ public class Game implements GameRM<Game> {
 					}else{
 						linhaBraco=linha -2;
 					}
+
 				}else{
 					linhaBraco= linha +1;
 					if(ladopositivo==true){
@@ -266,26 +328,26 @@ public class Game implements GameRM<Game> {
 					}
 				}
 
-		}while(!podecaberonavio(matrix,linha, coluna,3,barradeitada) ||  !podecaberonavio(matrix,linhaBraco, colunabraco,2,!barradeitada));
+		}while(!podeCaberonavio(matrix,linha, coluna,3,barradeitada) ||  !podeCaberonavio(matrix,linhaBraco, colunabraco,2,!barradeitada));
 
-		colocaronavio(matrix, linha, coluna,3,barradeitada,'5');
-		colocaronavio(matrix, linhaBraco, colunabraco, 2, !barradeitada, '5');
+		colocarNavio(matrix, linha, coluna,3,barradeitada,'5');
+		colocarNavio(matrix, linhaBraco, colunabraco, 2, !barradeitada, '5');
 
 	}
-	private static void colocartodososnavios(char[][] matrix){
-		colocarportaaviões(matrix);
-		colocarnavioaleatoriamente(matrix,4,'4');
-		colocarnavioaleatoriamente(matrix, 3,'3');
+	private static void colocarTodososnavios(char[][] matrix){
+		colocarPortaavioes(matrix);
+		colocarnavioAleatoriamente(matrix,4,'4');
+		colocarnavioAleatoriamente(matrix, 3,'3');
 		for(int j=0; j<2;j++){
-			colocarnavioaleatoriamente(matrix,2,'2');
+			colocarnavioAleatoriamente(matrix,2,'2');
 		}
 		for(int i=0; i< 4; i++){
-			colocarnavioaleatoriamente(matrix, 1,'1');
+			colocarnavioAleatoriamente(matrix, 1,'1');
 		}
 
 	}
 
-	private static char[][] tabuleirovazio(){
+	private static char[][] tabuleiroVazio(){
 		char[][] m= new char[10][10];
 
 		for(int i=0; i< m.length; i++){
@@ -296,7 +358,7 @@ public class Game implements GameRM<Game> {
 		return m;
 	}
 
-		private static String nomenavio(char c){
+		private static String nomeNavio(char c){
 			String c1= "";
 			if (c== '1'){
 				c1=("Submarino");

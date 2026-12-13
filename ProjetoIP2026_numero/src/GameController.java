@@ -11,46 +11,46 @@ public class GameController implements GameControllerRM<ColorImage> {
 
 	public ColorImage getImage() {
 
-		ColorImage tabplayer= desenhar_o_tabuleiro_2(game.getPlayerMatrix());
-		ColorImage tabopponent= desenhar_o_tabuleiro_2(escondermatriz(game.getOpponentMatrix()));
+		ColorImage tabplayer= desenharTabuleiro(game.getPlayerMatrix());
+		ColorImage tabopponent= desenharTabuleiro(esconderMatriz(game.getOpponentMatrix()));
 
-		int espaço= SQUARE_SIZE;
+		int espaco= SQUARE_SIZE;
 
-		ColorImage img= new ColorImage((tabplayer.getWidth()*2)+espaço, tabplayer.getHeight(), new Color(255,255,255));
+		ColorImage img= new ColorImage((tabplayer.getWidth()*2)+espaco, tabplayer.getHeight(), new Color(255,255,255));
 
-		anexarimagem(tabplayer, img, 0,0);
-		anexarimagem(tabopponent,img, tabopponent.getWidth()+ espaço,0 );
+		anexarImagem(tabplayer, img, 0,0);
+		anexarImagem(tabopponent,img, tabopponent.getWidth()+ espaco,0 );
 		return img;
 
 	}
 
-	private static  ColorImage desenhar_o_tabuleiro_2(char[][] matrix){
+	private static  ColorImage desenharTabuleiro(char[][] matrix){
 		int tab= SQUARE_SIZE;
 		ColorImage img = new ColorImage((11*tab), (11*tab), new Color(255,255,255));
 		for(int i=0; i< matrix.length; i++){
 			for(int j=0; j< matrix[i].length; j++){
 			char	c= matrix[i][j];
-				anexarimagem(desenhar_quadrado_da_matrix2(cordosnavios(c), ""+c, new Color(240,10,90)), img,(j+1)*tab, (i+1)*tab);
+				anexarImagem(desenharPecasdamatrix(cordosNavios(c), ""+c, new Color(240,10,90)), img,(j+1)*tab, (i+1)*tab);
 			}
 		}
 		for(int j=0; j< 10; j++){
-			anexarimagem(desenhar_quadrado_da_matrix2(new Color(0,0,0), (((char) ( 'A' + j)) + " "), new Color(255,255,255)),img, (j+1)*tab,0);
+			anexarImagem(desenharPecasdamatrix(new Color(0,0,0), (((char) ( 'A' + j)) + " "), new Color(73,207,230)),img, (j+1)*tab,0);
 		}
 
 		for(int i=1; i<11; i++){
-		anexarimagem(desenhar_quadrado_da_matrix2(new Color(0,0,0), (((i)) + " "), new Color(255,255,255)), img, 0, i*tab);
+		anexarImagem(desenharPecasdamatrix(new Color(0,0,0), (((i)) + " "), new Color(73,207,230)), img, 0, i*tab);
 		}
 		return img;
 	}
-	private static void anexarimagem(ColorImage imagem1, ColorImage imagem2, int x0, int y0){
-		for(int x=0; x< imagem1.getWidth(); x++){
-			for(int y=0;y< imagem1.getHeight(); y++){
-				imagem2.setColor(x0+x, y0+y,imagem1.getColor(x,y));
+	private static void anexarImagem(ColorImage imagemA, ColorImage imagemB, int x0, int y0){
+		for(int x=0; x< imagemA.getWidth(); x++){
+			for(int y=0;y< imagemA.getHeight(); y++){
+				imagemB.setColor(x0+x, y0+y,imagemA.getColor(x,y));
 			}
 		}
 	}
 
-	private static char[][] escondermatriz(char[][] opmatrix){
+	private static char[][] esconderMatriz(char[][] opmatrix){
 
 		for(int i=0; i< opmatrix.length;i++){
 			for (int j=0; j< opmatrix[i].length; j++){
@@ -63,20 +63,20 @@ public class GameController implements GameControllerRM<ColorImage> {
 		return opmatrix;
 	}
 
-	private static Color cordosnavios(char c){
+	private static Color cordosNavios(char c){
 
 		if(c == Game.WATER_CHAR){
 			return 	new Color(150,200,255);
 		}else if( c== Game.MISS_CHAR){
 			 return new Color(0,0,150);
 		} else if(c== Game.HIT_CHAR){
-			return  new Color(255,0,0);
+			return  new Color(150,19,21);
 		}else{
 			return new Color(128,128,128);
 		}
 
 	}
-	private static ColorImage desenhar_quadrado_da_matrix2(Color cor, String frase, Color cor_do_texto){
+	private static ColorImage desenharPecasdamatrix(Color cor, String frase, Color cor_do_texto){
 		ColorImage novacor = new ColorImage(SQUARE_SIZE,SQUARE_SIZE,cor);
 
 		novacor.drawCenteredText((SQUARE_SIZE/2),(SQUARE_SIZE/2),frase,30,cor_do_texto);
@@ -89,13 +89,17 @@ public class GameController implements GameControllerRM<ColorImage> {
 		if(cmd.equalsIgnoreCase("RANDOM")|| cmd.isEmpty()){
 		game.randomPlay();
 		}else if(cmd.equalsIgnoreCase("exit")){
-			//Implementar o gradar no fim
-		}else if(cmd.equalsIgnoreCase("Save")){
-			////Implementar o gradar no fim
-		}else if(cmd.equalsIgnoreCase("load")){
-			//Implementar o gradar no fim
+			game.save("lastGame.txt");
+
+		}else if(cmd.toLowerCase().startsWith("save")){
+			String valor= cmd.substring(4).trim();
+			game.save(valor);
+		}else if(cmd.toLowerCase().startsWith("load")){
+			String valor= cmd.substring(4).trim();
+			game.loadFrom(valor);
+
 		}else if(cmd.equalsIgnoreCase("New")){
-			game.novojogo();
+			game.novoJogo();
 
 		}else {
 			int coluna=0;
