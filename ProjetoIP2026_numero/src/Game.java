@@ -91,8 +91,6 @@ public class Game implements GameRM<Game> {
 		}
 		vezdocomputador();
 	}
-
-
 		private  void vezdocomputador(){
 
 			int linha;
@@ -161,18 +159,144 @@ public class Game implements GameRM<Game> {
 	}
 
 	public Game createNewGame() {
-		// TODO Por implementar
-		return null;
+		char[][] playermatrix01= tabuleirovazio();
+		colocartodososnavios(playermatrix01);
+
+		char[][] opponentmatrix01= tabuleirovazio();
+		colocartodososnavios(opponentmatrix01);
+		return new Game(playermatrix01,opponentmatrix01);
+	}
+	public void novojogo(){
+		Game m= createNewGame();
+		playerMatrix= m.getPlayerMatrix();
+		opponentMatrix= m.getOpponentMatrix();
 	}
 
-	private static
-private  static boolean Aindadentroodtabuleiro(int linha, int coluna, char[][] tab){
-	if(linha>= tab.length || coluna >= tab[0].length|| linha< 0 || coluna< 0) {
+
+	private  static boolean Aindadentroodtabuleiro(int linha, int coluna, char[][] tab){
+	if(linha>= tab.length || coluna >= tab[0].length|| linha< 0 || coluna< 0){
 		return false;
 	}
 	return true;
 }
-		private static String nomenavio (char c){
+	private static boolean area_livre(char[][] matrix, int linha, int coluna){
+
+
+		for(int i=-1; i<=1; i++){
+			for(int j=-1; j<= 1; j++){
+					 int li= linha+i;
+					 int col= coluna+j;
+					 if (Aindadentroodtabuleiro(li,col,matrix) && matrix[li][col]!= Game.WATER_CHAR){
+						 return false;
+					 }
+			}
+		}
+		return true;
+	}
+	private static boolean podecaberonavio(char[][] matrix, int linha, int coluna, int tamanho, boolean horizontal){
+		for(int k=0; k< tamanho; k++){
+			int li;
+			int col;
+			if(horizontal){
+				li=linha;
+				col= coluna+k;
+			}else{
+				li= linha+k;
+				col= coluna;
+			}
+			if(!Aindadentroodtabuleiro(li,col,matrix) || !area_livre(matrix,li,col)){
+				return false;
+			}
+
+		}
+		return true;
+	}
+	private static void colocaronavio(char[][] matrix, int linha, int coluna, int tamanho, boolean horizontal, char simbolo){
+		for(int k=0; k< tamanho; k++) {
+			int li;
+			int col;
+			if (horizontal) {
+				li = linha;
+				col = coluna + k;
+			} else {
+				li = linha + k;
+				col = coluna;
+			}
+			matrix[li][col] = simbolo;
+		}
+
+	}
+	private static void colocarnavioaleatoriamente(char [][] matirx, int tamanho, char simbolo){
+		int linha;
+		int coluna;
+		boolean horizontal;
+
+		do{
+			linha = (int)(Math.random()* matirx.length);
+			coluna= (int)(Math.random()*matirx[0].length);
+			horizontal= (Math.random()< 0.5);
+		}while(!podecaberonavio(matirx,linha,coluna,tamanho,horizontal));
+		colocaronavio(matirx,linha,coluna,tamanho,horizontal, simbolo);
+
+	}
+	private static void colocarportaaviões(char [][] matrix){
+		int linha, coluna;
+		int  linhaBraco=0;
+		int colunabraco=0;
+		boolean barradeitada, ladopositivo;
+		do{
+				 linha= (int)(Math.random() * matrix.length );
+				 coluna= (int)(Math.random()* matrix[0].length);
+				barradeitada= (Math.random()< 0.5);
+				ladopositivo= (Math.random()< 0.5);
+
+				if(barradeitada){
+					colunabraco = coluna+1;
+					if(ladopositivo==true){
+						linhaBraco= linha+1;
+					}else{
+						linhaBraco=linha -2;
+					}
+				}else{
+					linhaBraco= linha +1;
+					if(ladopositivo==true){
+						colunabraco= coluna+1;
+					}else{
+						colunabraco=coluna -2;
+					}
+				}
+
+		}while(!podecaberonavio(matrix,linha, coluna,3,barradeitada) ||  !podecaberonavio(matrix,linhaBraco, colunabraco,2,!barradeitada));
+
+		colocaronavio(matrix, linha, coluna,3,barradeitada,'5');
+		colocaronavio(matrix, linhaBraco, colunabraco, 2, !barradeitada, '5');
+
+	}
+	private static void colocartodososnavios(char[][] matrix){
+		colocarportaaviões(matrix);
+		colocarnavioaleatoriamente(matrix,4,'4');
+		colocarnavioaleatoriamente(matrix, 3,'3');
+		for(int j=0; j<2;j++){
+			colocarnavioaleatoriamente(matrix,2,'2');
+		}
+		for(int i=0; i< 4; i++){
+			colocarnavioaleatoriamente(matrix, 1,'1');
+		}
+
+	}
+
+	private static char[][] tabuleirovazio(){
+		char[][] m= new char[10][10];
+
+		for(int i=0; i< m.length; i++){
+			for(int j=0; j< m[i].length; j++){
+				m[i][j]= Game.WATER_CHAR;
+			}
+		}
+		return m;
+	}
+
+		private static String nomenavio(char c){
 			String c1= "";
 			if (c== '1'){
 				c1=("Submarino");
@@ -190,9 +314,7 @@ private  static boolean Aindadentroodtabuleiro(int linha, int coluna, char[][] t
 			return c1;
 			}
 
-
-
-
 		 }
+
 
 

@@ -21,11 +21,7 @@ public class GameController implements GameControllerRM<ColorImage> {
 		anexarimagem(tabplayer, img, 0,0);
 		anexarimagem(tabopponent,img, tabopponent.getWidth()+ espaço,0 );
 		return img;
-		//ColorImage img = new ColorImage(300,100, new  Color(255,255,255));
-		//anexarimagem(desenhar_quadrado_da_matrix2(cordosnavios('X'), "X",new Color(255,255,255)),img, 0,0  );
-		//(anexarimagem( desenhar_quadrado_da_matrix2(new Color(255, 0, 0),  "O", new Color(255,255,255)), img, 100,40);
 
-		//return desenhar_quadrado_da_matrix2(new Color(0, 100, 255), 'X', new Color(255, 255, 255));
 	}
 
 	private static  ColorImage desenhar_o_tabuleiro_2(char[][] matrix){
@@ -99,7 +95,8 @@ public class GameController implements GameControllerRM<ColorImage> {
 		}else if(cmd.equalsIgnoreCase("load")){
 			//Implementar o gradar no fim
 		}else if(cmd.equalsIgnoreCase("New")){
-			//Implementar o gradar no fim
+			game.novojogo();
+
 		}else {
 			int coluna=0;
 			int linha=0;

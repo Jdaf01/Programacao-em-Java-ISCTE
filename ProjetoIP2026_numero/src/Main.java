@@ -5,6 +5,7 @@ public class Main {
 		GameController gameController = new GameController(jogo);
 		Window window = new Window("Battleship game");
 		IO.println("\nCommands: (A1-J10, random, new, save, load, exit): \n");
+		System.out.println(jogo.toString());
 		String command;
 		do {
 			window.show(gameController.getImage());
